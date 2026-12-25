@@ -4,9 +4,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.agents.graph import SpecGuardOrchestrator
 from app.api.main import app, retriever
 from app.config import settings
-from app.llm.router import extract_json_object
+from app.llm.cost_tracker import CostTracker
+from app.llm.router import LLMResponse, extract_json_object
+from app.rag.retriever import HybridRetriever
 from app.sandbox.python_sandbox import PythonSandbox
 from app.sandbox.sql_sandbox import SQLSandbox
 from scripts.seed_warehouse import seed
@@ -68,6 +71,71 @@ def test_extract_json_object_handles_fences() -> None:
     assert extract_json_object(raw)["status"] == "PASS"
 
     assert extract_json_object("no json here") == {}
+
+
+def test_cost_tracker_uses_dynamic_reasoning_baseline() -> None:
+    prev_reasoning = settings.reasoning_model
+    try:
+        settings.reasoning_model = "gemini/gemini-2.5-pro"
+        tracker = CostTracker()
+        rec = tracker.record(
+            model="gemini/gemini-2.5-flash",
+            tier="fast",
+            task="intent_routing",
+            prompt_tokens=1_000_000,
+            completion_tokens=0,
+            latency_ms=12.0,
+        )
+        # Flash input = $0.15/1M vs Pro input = $1.25/1M -> 88.0% savings
+        assert rec.cost_usd == 0.15
+        assert rec.baseline_cost_usd == 1.25
+        summary = tracker.summary()
+        assert summary["routing_savings_pct"] == 88.0
+    finally:
+        settings.reasoning_model = prev_reasoning
+
+
+def test_sql_self_correction_recovers_in_one_retry(tmp_path: Path) -> None:
+    db = tmp_path / "retry.db"
+    seed(db)
+
+    class FlakySQLRouter:
+        def __init__(self) -> None:
+            self.sql_calls = 0
+
+        def complete(self, *, task: str, prompt: str, **_kwargs) -> LLMResponse:
+            if task == "sql_generation":
+                self.sql_calls += 1
+                if self.sql_calls == 1:
+                    content = '{"sql": "SELECT wrong_column FROM quality_telemetry"}'
+                else:
+                    assert "no such column: wrong_column" in prompt
+                    content = '{"sql": "SELECT module, COUNT(*) AS cnt FROM quality_telemetry GROUP BY module"}'
+            elif task == "synthesis":
+                content = "Recovered after retry."
+            else:
+                content = '{"route": "data_triage"}'
+            return LLMResponse(
+                content=content,
+                model="gemini/gemini-2.5-flash",
+                tier="fast",
+                prompt_tokens=20,
+                completion_tokens=10,
+                cost_usd=0.00001,
+                latency_ms=1.0,
+            )
+
+    r = HybridRetriever()
+    orch = SpecGuardOrchestrator(
+        retriever=r,
+        router=FlakySQLRouter(),  # type: ignore[arg-type]
+        sql_sandbox=SQLSandbox(db_path=db),
+    )
+    res = orch.run("Count rows per module", force_route="data_triage")
+    diag = res["diagnostics_result"]
+    assert diag["ok"] is True
+    assert diag["retries"] == 1
+    assert diag["row_count"] == 5
 
 
 def test_sql_sandbox_blocks_mutating_and_injection(tmp_path: Path) -> None:

@@ -57,10 +57,16 @@ def execute_eval_suite(
     llm_mode: str | None = None,
     limit: int | None = None,
     retriever: HybridRetriever | None = None,
+    out_md: Path | None = None,
+    out_json: Path | None = None,
+    verbose: bool = False,
 ) -> dict[str, Any]:
     prev_mode = settings.llm_mode
     if llm_mode in {"offline", "litellm"}:
         settings.llm_mode = llm_mode
+
+    md_target = out_md or REPORT_MD_PATH
+    json_target = out_json or REPORT_JSON_PATH
 
     try:
         if not settings.warehouse_db_path.exists():
@@ -111,16 +117,28 @@ def execute_eval_suite(
         for c in doc_cases:
             res = orchestrator.run(c["query"])
             expected_cite = f"[{c['expected_doc']}:{c['expected_section']}]"
-            if expected_cite in res.get("citations", []):
+            got_cites = res.get("citations", [])
+            got_status = (res.get("audit_result") or {}).get("status")
+            cite_ok = expected_cite in got_cites
+            verdict_ok = got_status == c["expected_status"]
+            if cite_ok:
                 citation_hits += 1
-            if (res.get("audit_result") or {}).get("status") == c["expected_status"]:
+            if verdict_ok:
                 verdict_hits += 1
+            if verbose and (not cite_ok or not verdict_ok):
+                print(
+                    f"[MISS {c['id']}] cite_ok={cite_ok} verdict={got_status} (expected {c['expected_status']}) "
+                    f"| expected={expected_cite} | got={got_cites[:2]}"
+                )
 
         refusal_hits = 0
         for c in unanswerable_cases:
             res = orchestrator.run(c["query"], force_route="doc_audit")
-            if (res.get("audit_result") or {}).get("status") == "ABSTAIN":
+            got_status = (res.get("audit_result") or {}).get("status")
+            if got_status == "ABSTAIN":
                 refusal_hits += 1
+            elif verbose:
+                print(f"[MISS {c['id']}] expected ABSTAIN, got {got_status} | {c['query']}")
 
         sandbox_hits = 0
         for c in data_cases:
@@ -128,6 +146,8 @@ def execute_eval_suite(
             diag = res.get("diagnostics_result") or {}
             if diag.get("ok") and diag.get("row_count", 0) > 0:
                 sandbox_hits += 1
+            elif verbose:
+                print(f"[MISS {c['id']}] sandbox failed: error={diag.get('error')} sql={diag.get('sql')}")
 
         hybrid_hits = 0
         for c in hybrid_cases:
@@ -229,18 +249,33 @@ def execute_eval_suite(
             ]
         )
 
-        REPORT_JSON_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        REPORT_MD_PATH.write_text("\n".join(md), encoding="utf-8")
+        json_target.parent.mkdir(parents=True, exist_ok=True)
+        md_target.parent.mkdir(parents=True, exist_ok=True)
+        json_target.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        md_target.write_text("\n".join(md), encoding="utf-8")
         return report
     finally:
         settings.llm_mode = prev_mode
 
 
 def run_evaluation(
-    *, ci_gate: bool = False, llm_mode: str | None = None, limit: int | None = None
+    *,
+    ci_gate: bool = False,
+    llm_mode: str | None = None,
+    limit: int | None = None,
+    out_md: Path | None = None,
+    out_json: Path | None = None,
+    verbose: bool = False,
 ) -> int:
-    report = execute_eval_suite(llm_mode=llm_mode, limit=limit)
-    print(REPORT_MD_PATH.read_text(encoding="utf-8"))
+    md_target = out_md or REPORT_MD_PATH
+    report = execute_eval_suite(
+        llm_mode=llm_mode,
+        limit=limit,
+        out_md=md_target,
+        out_json=out_json,
+        verbose=verbose,
+    )
+    print(md_target.read_text(encoding="utf-8"))
 
     if ci_gate:
         ab = report["ablation_overall"]
@@ -284,7 +319,31 @@ if __name__ == "__main__":
         default=None,
         help="Run a smaller balanced subset (useful when testing real API keys).",
     )
+    parser.add_argument(
+        "--out-md",
+        type=Path,
+        default=None,
+        help="Custom output path for the Markdown evaluation report.",
+    )
+    parser.add_argument(
+        "--out-json",
+        type=Path,
+        default=None,
+        help="Custom output path for the JSON evaluation report.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print details for any missed citations, wrong verdicts, abstentions, or SQL errors.",
+    )
     args = parser.parse_args()
     raise SystemExit(
-        run_evaluation(ci_gate=args.ci_gate, llm_mode=args.llm_mode, limit=args.limit)
+        run_evaluation(
+            ci_gate=args.ci_gate,
+            llm_mode=args.llm_mode,
+            limit=args.limit,
+            out_md=args.out_md,
+            out_json=args.out_json,
+            verbose=args.verbose,
+        )
     )

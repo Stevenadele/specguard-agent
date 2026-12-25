@@ -234,13 +234,14 @@ class SpecGuardOrchestrator:
             )
             return {"diagnostics_result": diag, "trace": trace}
 
+        sql_system_prompt = (
+            "Generate a single read-only SQLite SELECT query for table "
+            "quality_telemetry(id, module, severity, sensor_latency_ms, defect_code, recorded_at). "
+            'Return strict JSON only: {"sql": "SELECT ..."}.'
+        )
         resp = self.router.complete(
             prompt=state["query"],
-            system_prompt=(
-                "Generate a single read-only SQLite SELECT query for table "
-                "quality_telemetry(id, module, severity, sensor_latency_ms, defect_code, recorded_at). "
-                'Return strict JSON only: {"sql": "SELECT ..."}.'
-            ),
+            system_prompt=sql_system_prompt,
             tier="fast",
             task="sql_generation",
         )
@@ -251,7 +252,34 @@ class SpecGuardOrchestrator:
             "FROM quality_telemetry GROUP BY module, severity",
         )
 
+        total_sql_cost = resp.cost_usd
+        total_sql_llm_ms = resp.latency_ms
+        retries = 0
+
         sql_res = self.sql_sandbox.execute(sql)
+        if not sql_res.ok:
+            retries = 1
+            retry_prompt = (
+                f"Original request: {state['query']}\n"
+                f"Failed SQL: {sql}\n"
+                f"SQLite/Sandbox error: {sql_res.error}\n"
+                "Fix the SQL for table quality_telemetry(id, module, severity, sensor_latency_ms, "
+                'defect_code, recorded_at). Return strict JSON only: {"sql": "SELECT ..."}.'
+            )
+            retry_resp = self.router.complete(
+                prompt=retry_prompt,
+                system_prompt=sql_system_prompt,
+                tier="fast",
+                task="sql_generation",
+            )
+            total_sql_cost += retry_resp.cost_usd
+            total_sql_llm_ms += retry_resp.latency_ms
+            retry_parsed = extract_json_object(retry_resp.content)
+            retry_sql = retry_parsed.get("sql", "").strip()
+            if retry_sql:
+                sql = retry_sql
+                sql_res = self.sql_sandbox.execute(sql)
+
         highlights = (
             f"Top result: {sql_res.rows[0]}"
             if sql_res.ok and sql_res.rows
@@ -266,6 +294,7 @@ class SpecGuardOrchestrator:
             "row_count": sql_res.row_count,
             "highlights": highlights,
             "error": sql_res.error,
+            "retries": retries,
             "latency_ms": sql_res.latency_ms,
         }
         trace.append(
@@ -273,16 +302,17 @@ class SpecGuardOrchestrator:
                 "node": "data_triage",
                 "mode": "sql_sandbox",
                 "ok": sql_res.ok,
+                "retries": retries,
                 "model": resp.model,
                 "tier": resp.tier,
-                "cost_usd": resp.cost_usd,
-                "latency_ms": round(resp.latency_ms + sql_res.latency_ms, 2),
+                "cost_usd": round(total_sql_cost, 6),
+                "latency_ms": round(total_sql_llm_ms + sql_res.latency_ms, 2),
             }
         )
         return {
             "diagnostics_result": diag,
             "trace": trace,
-            "total_cost_usd": state.get("total_cost_usd", 0.0) + resp.cost_usd,
+            "total_cost_usd": state.get("total_cost_usd", 0.0) + total_sql_cost,
         }
 
     def _synthesize_node(self, state: AgentState) -> dict[str, Any]:

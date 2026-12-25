@@ -4,13 +4,18 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
+from app.config import settings
+
 # Approximate USD per 1M tokens (input, output)
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "openai/gpt-4o-mini": (0.15, 0.60),
     "openai/gpt-4o": (2.50, 10.00),
     "deepseek/deepseek-chat": (0.27, 1.10),
     "anthropic/claude-3-5-sonnet-latest": (3.00, 15.00),
+    "gemini/gemini-2.5-pro": (1.25, 10.00),
     "gemini/gemini-2.5-flash": (0.15, 0.60),
+    "gemini/gemini-2.5-flash-lite": (0.10, 0.40),
+    "gemini/gemini-2.0-flash": (0.10, 0.40),
 }
 DEFAULT_PRICING = (1.00, 3.00)
 
@@ -31,7 +36,7 @@ class LLMCallRecord:
 class CostTracker:
     """Thread-safe token usage, cost routing savings, and latency tracker."""
 
-    def __init__(self, baseline_model: str = "openai/gpt-4o") -> None:
+    def __init__(self, baseline_model: str | None = None) -> None:
         self._lock = threading.Lock()
         self._records: list[LLMCallRecord] = []
         self._baseline_model = baseline_model
@@ -52,8 +57,9 @@ class CostTracker:
         latency_ms: float,
         fallback_used: bool = False,
     ) -> LLMCallRecord:
+        baseline_model = self._baseline_model or settings.reasoning_model
         cost = self.estimate_cost(model, prompt_tokens, completion_tokens)
-        baseline_cost = self.estimate_cost(self._baseline_model, prompt_tokens, completion_tokens)
+        baseline_cost = self.estimate_cost(baseline_model, prompt_tokens, completion_tokens)
         rec = LLMCallRecord(
             model=model,
             tier=tier,

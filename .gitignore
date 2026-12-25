@@ -5,6 +5,7 @@ __pycache__/
 .ruff_cache/
 .env
 data/rag_index.json
+data/embedding_cache.json
 data/quality_warehouse.db
 eval/report.json
 *.egg-info/

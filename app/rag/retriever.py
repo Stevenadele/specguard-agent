@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from app.config import settings
 from app.rag.chunker import DocumentChunk, chunk_markdown, chunk_pdf, load_directory
 
+EMBEDDING_CACHE_PATH = Path("data/embedding_cache.json")
 RetrievalMode = Literal["bm25", "dense", "hybrid_rrf", "hybrid"]
 
 _TOKEN_RE = re.compile(r"[a-zA-Z0-9_]+|[\u4e00-\u9fff]")
@@ -145,10 +147,47 @@ class HybridRetriever:
         self._chunk_vecs: list[list[float]] = []
         self._chunk_concepts: list[set[str]] = []
         self._avg_dl: float = 1.0
+        self._embed_cache: dict[str, list[float]] = self._load_embed_cache()
+
+    @staticmethod
+    def _load_embed_cache() -> dict[str, list[float]]:
+        if not EMBEDDING_CACHE_PATH.exists():
+            return {}
+        try:
+            data = json.loads(EMBEDDING_CACHE_PATH.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def _save_embed_cache(self) -> None:
+        EMBEDDING_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        EMBEDDING_CACHE_PATH.write_text(
+            json.dumps(self._embed_cache, ensure_ascii=False), encoding="utf-8"
+        )
+
+    def _embed_text(self, text: str) -> list[float]:
+        if settings.embedding_mode != "litellm":
+            return embed_hashed(text, self.dense_dim)
+
+        text_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        cache_key = f"{settings.embedding_model}:{text_hash}"
+        cached = self._embed_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        import litellm  # optional runtime dependency when EMBEDDING_MODE=litellm
+
+        resp = litellm.embedding(model=settings.embedding_model, input=[text])
+        raw_vec = [float(x) for x in resp.data[0]["embedding"]]
+        norm = math.sqrt(sum(v * v for v in raw_vec)) or 1.0
+        unit_vec = [v / norm for v in raw_vec]
+        self._embed_cache[cache_key] = unit_vec
+        self._save_embed_cache()
+        return unit_vec
 
     def _rebuild_indices(self) -> None:
         self._chunk_tokens = [tokenize(c.text) for c in self.chunks]
-        self._chunk_vecs = [embed_hashed(c.text, self.dense_dim) for c in self.chunks]
+        self._chunk_vecs = [self._embed_text(c.text) for c in self.chunks]
         self._chunk_concepts = [
             set(_extract_concepts(toks, c.text.lower()))
             for c, toks in zip(self.chunks, self._chunk_tokens)
@@ -285,7 +324,7 @@ class HybridRetriever:
 
         q_tokens = tokenize(query)
         q_concepts = set(_extract_concepts(q_tokens, query.lower()))
-        q_vec = embed_hashed(query, self.dense_dim)
+        q_vec = self._embed_text(query)
         bm25_raw = self._bm25_scores(q_tokens)
         dense_raw = [max(0.0, cosine_sim(q_vec, dv)) for dv in self._chunk_vecs]
 
