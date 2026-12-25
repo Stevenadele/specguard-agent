@@ -1,4 +1,4 @@
-name: SpecGuard CI & AI Eval Gate
+name: SpecGuard CI/CD & AI Eval Gate
 
 on:
   push:
@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test-and-eval:
+  ci-test-and-eval:
+    name: CI — Lint, Tests & 60-Case AI Eval Gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +24,78 @@ jobs:
         run: pytest -v
       - name: Run AI Evaluation & Regression Quality Gate
         run: python -m eval.run_eval --ci-gate
+
+  cd-build-scan-publish:
+    name: CD — Docker Build, Smoke Test, Trivy Scan & GHCR Push
+    needs: ci-test-and-eval
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_NAME: ghcr.io/stevenadele/specguard-agent
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image locally for verification
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:ci-verify
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Container /health & Web UI smoke test
+        run: |
+          docker run -d --name specguard-smoke -p 8000:8000 ${{ env.IMAGE_NAME }}:ci-verify
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo ""
+              curl -fsS http://127.0.0.1:8000/ | grep -q "SpecGuard-Agent"
+              docker rm -f specguard-smoke
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs specguard-smoke
+          docker rm -f specguard-smoke
+          exit 1
+
+      - name: Run Trivy container vulnerability scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:ci-verify
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Push verified image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha

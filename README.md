@@ -84,9 +84,13 @@ LLM_MODE=litellm .venv/bin/python -m eval.run_eval --llm-mode litellm
 LLM_MODE=litellm .venv/bin/python -m eval.run_eval --llm-mode litellm --limit 16
 ```
 
-### Docker Compose (API + Web UI + Prometheus)
+### Docker Compose & Pre-built GHCR Image (CD)
 ```bash
+# Run locally with Prometheus monitoring
 docker compose up --build
+
+# Or pull the CI/CD-verified image published automatically to GHCR on every push to main
+docker run -p 8000:8000 ghcr.io/stevenadele/specguard-agent:latest
 ```
 
 ---
