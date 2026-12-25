@@ -370,13 +370,19 @@ class HybridRetriever:
                     candidates.append((i, 0.0, 0.0))
                     continue
 
-                rerank = self._rerank_score(
-                    q_tokens,
-                    q_concepts,
-                    self.chunks[i],
-                    self._chunk_concepts[i],
-                    rrf * 15.0,
-                )
+                if settings.embedding_mode == "litellm":
+                    # Real neural embeddings capture paraphrases accurately; blend RRF with dense cosine
+                    rerank = rrf * 15.0 + 0.55 * dense_raw[i] + 0.18 * (
+                        len(q_set & set(self._chunk_tokens[i])) / len(q_set) if q_set else 0.0
+                    )
+                else:
+                    rerank = self._rerank_score(
+                        q_tokens,
+                        q_concepts,
+                        self.chunks[i],
+                        self._chunk_concepts[i],
+                        rrf * 15.0,
+                    )
                 body_overlap = (
                     len(q_set & set(self._chunk_tokens[i])) / len(q_set) if q_set else 0.0
                 )

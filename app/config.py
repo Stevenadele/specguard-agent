@@ -1,6 +1,10 @@
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Export .env variables (e.g., GEMINI_API_KEY) into os.environ for LiteLLM
+load_dotenv()
 
 
 class Settings(BaseSettings):

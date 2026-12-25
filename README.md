@@ -130,6 +130,22 @@ Dataset: **60 cases** — 40 compliance audits (20 `lexical` + 20 `semantic_para
 
 ---
 
+## Live Real-World Benchmark (Gemini 3.1 + `gemini-embedding-001`)
+
+Full live report: [`eval/report_gemini_live.md`](eval/report_gemini_live.md) (60 cases, 162 live LiteLLM API calls, `fallback_count = 0`):
+
+- **Prompt v1 → v2 Iteration (16-case smoke):** Added explicit compliance rubric and routing disambiguation, boosting **Verdict Accuracy `37.50% → 100.00%` (+62.50 pp)**, **Citation Accuracy `87.50% → 100.00%`**, and **Hybrid Workflow `0.00% → 100.00%`**, while cutting **P95 latency by 27.3%** (`9,105 → 6,619 ms`).
+- **Real 3072-dim Neural RAG Ablation:** `gemini-embedding-001` Dense achieved **`1.0000` MRR** vs BM25 **`0.9175` MRR** (`+0.1650` on semantic paraphrases); `hybrid` RRF+Rerank reached **`0.9625` MRR / `97.50%` Recall@3**.
+- **3-Way Cost/Reliability Trade-Off (60 cases):**
+
+| Strategy | Citation Acc | Verdict Acc | Abstention Acc | Total Cost (USD) | P50 / P95 Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| All-Flash-Lite (`gemini-3.1-flash-lite`) | 97.50% | 95.00% | 80.00% *(2 OOD misses)* | `$0.0177` | `1,537 / 3,171 ms` |
+| **Tiered (Flash-Lite + Pro)** | **97.50%** | **95.00%** | **100.00%** *(0 OOD misses)* | **`$0.3513`** (**-46.87%** vs Pro) | `2,387 / 6,665 ms` |
+| Always-Pro Baseline *(same tokens)* | — | — | — | `$0.6611` | — |
+
+---
+
 ## API Endpoints
 
 - `GET /` — Interactive Web Workbench

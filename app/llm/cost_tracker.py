@@ -16,6 +16,9 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini/gemini-2.5-flash": (0.15, 0.60),
     "gemini/gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini/gemini-2.0-flash": (0.10, 0.40),
+    "gemini/gemini-3.1-flash-lite": (0.10, 0.40),
+    "gemini/gemini-3-flash-preview": (0.15, 0.60),
+    "gemini/gemini-3.1-pro-preview": (1.25, 10.00),
 }
 DEFAULT_PRICING = (1.00, 3.00)
 

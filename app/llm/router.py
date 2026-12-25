@@ -122,14 +122,18 @@ class LLMRouter:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
 
+        def _call(target_model: str):
+            kwargs: dict[str, Any] = {"model": target_model, "messages": messages}
+            if "gemini-3" not in target_model:
+                kwargs["temperature"] = 0.1
+            return litellm.completion(**kwargs)
+
         try:
-            resp = litellm.completion(model=model, messages=messages, temperature=0.1)
+            resp = _call(model)
             used_model = model
             fallback_used = False
         except Exception:  # noqa: BLE001 - intentional fallback across arbitrary LiteLLM providers
-            resp = litellm.completion(
-                model=settings.fallback_model, messages=messages, temperature=0.1
-            )
+            resp = _call(settings.fallback_model)
             used_model = settings.fallback_model
             fallback_used = True
 

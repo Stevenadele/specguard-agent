@@ -82,7 +82,10 @@ class SpecGuardOrchestrator:
         resp = self.router.complete(
             prompt=state["query"],
             system_prompt=(
-                "Classify the user request into strictly one route: doc_audit, data_triage, or hybrid. "
+                "Classify the user request into strictly one route:\n"
+                '- "doc_audit": Policy/standard lookup questions, compliance audits, or reviews of a described configuration/PR/logging setup (even if words like logs, SQL, or warehouse appear, choose doc_audit if no live table query or raw log parsing is requested).\n'
+                '- "data_triage": Requests to execute a live query/aggregation against the quality_telemetry warehouse table (e.g. find modules, count defects, average latency, check missing/null rows) OR to analyze raw log lines.\n'
+                '- "hybrid": Requests that ask to BOTH query the quality_telemetry warehouse table AND verify/audit results against a policy/SLA standard.\n'
                 'Return strict JSON only: {"route": "doc_audit"|"data_triage"|"hybrid", "confidence": 0.0-1.0}.'
             ),
             tier="fast",
@@ -158,8 +161,19 @@ class SpecGuardOrchestrator:
         resp = self.router.complete(
             prompt=f"Query/Submission:\n{state['query']}\n\nPolicy Evidence:\n{evidence_block}",
             system_prompt=(
-                "You are an enterprise compliance auditor. Evaluate the submission strictly against "
-                "the cited policy clauses. Return strict JSON only: "
+                "You are an enterprise compliance auditor. Evaluate the query/submission strictly against "
+                "the provided policy evidence using this rubric:\n"
+                '- Set status="PASS" if EITHER (a) the described submission complies with the policy clauses, '
+                "OR (b) the user is asking an informational policy/requirement question (e.g., 'What...', 'How...', "
+                "'When...', 'Which...', 'Do/Does...', 'Should...') that is answered by the evidence without "
+                "reporting an actual violation.\n"
+                '- Set status="FAIL" if the user describes a concrete PR, system, configuration, pipeline, '
+                "or incident that violates a cited rule or numeric threshold (e.g., lower coverage, higher latency, "
+                "longer triage time, disabled safeguard, missing header/checksum, plaintext secret, unmasked PII, "
+                "forbidden license, direct branch commit, mutating SQL by BI bot).\n"
+                '- Set status="ABSTAIN" ONLY when the provided policy evidence does not address the topic at all.\n'
+                "Every finding must cite an exact [doc_id:section] from the evidence. "
+                "Return strict JSON only: "
                 '{"status": "PASS"|"FAIL"|"ABSTAIN", "summary": "...", '
                 '"findings": [{"rule_reference": "[doc_id:section]", "verdict": "PASS"|"FAIL", "rationale": "..."}]}.'
             ),

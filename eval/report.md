@@ -1,6 +1,6 @@
 # SpecGuard-Agent Automated Evaluation Report
 
-- **Generated:** `2026-12-25T04:33:58.786641+00:00`
+- **Generated:** `2026-12-25T05:42:57.957637+00:00`
 - **LLM Mode:** `offline` | **Indexed Chunks:** 39
 - **Dataset Size:** 60 cases (40 compliance audit [20 lexical + 20 semantic paraphrase], 10 unanswerable abstention, 8 SQL/log diagnostics, 2 hybrid workflows)
 
@@ -31,6 +31,6 @@
 | Unanswerable Abstention Accuracy | 100.00% |
 | Sandbox SQL/Log Diagnostics Success | 100.00% |
 | Hybrid Workflow Accuracy (SQL + Cite) | 100.00% |
-| Tiered Routing Cost Savings (vs Always-Reasoning) | 48.12% |
+| Tiered Routing Cost Savings (vs Always-Reasoning) | 49.12% |
 | Total LLM Calls | 161 |
 | P50 / P95 LLM Call Latency | 0.01 / 0.05 ms |
