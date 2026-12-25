@@ -1,0 +1,544 @@
+[
+  {
+    "id": "Q01",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "Our PR has 50% unit test coverage and we plan to skip unit tests in CI to meet the release deadline. Does this comply with ASPICE SWE.4 coverage policy?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Unit Testing and Coverage Gate",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q02",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What SonarQube static analysis and peer reviewer approval rules apply before merging safety-relevant pull requests?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Static Analysis and Code Review",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q03",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "How does bidirectional traceability link software requirements, architectural design, and verification test cases?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Bidirectional Traceability",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q04",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "A CRITICAL defect in perception was triaged after 24 hours. Does this violate the defect response SLA?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Defect Response SLA",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q05",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What SBOM format and GPL or AGPL license rules govern embedded ECU firmware?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Third-Party Open-Source License Compliance",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q06",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "Our production microservice has DEBUG logging enabled and missing trace_id fields in structured JSON logs.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Structured Logging and Traceability",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q07",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "A developer committed hardcoded API keys and plain text database passwords in config files. Audit security compliance.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Secrets and PII Protection",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q08",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What P99 latency SLA and /health and /metrics endpoints must online inference APIs expose?",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Service Latency and Availability SLA",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q09",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What are the enterprise requirements for LLM gateway routing, fallback, and token cost tracking?",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "LLM Cost Governance and Fallback",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q10",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "How do token-bucket rate limiting and circuit breaker half-open probes work after 5 consecutive 5xx failures?",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Rate Limiting and Circuit Breaking",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q11",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "Do mutating POST endpoints require an Idempotency-Key header and exponential backoff with jitter?",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Idempotency and Retry Backoff",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q12",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What is the maximum null rate threshold on mandatory fields in the quality_telemetry warehouse table?",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Data Completeness and Null Rate Threshold",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q13",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "How should ETL pipelines validate schema drift, column removals, and type mismatches?",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Schema Drift and ETL Validation",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q14",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What independence evidence is needed for ISO 26262 ASIL-D decomposition into ASIL-B(D) elements?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "ASIL Decomposition and Independence",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q15",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What is the maximum FTTI interval in milliseconds for transitioning perception or braking faults to safe state?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "Fault Tolerant Time Interval and Safe State",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q16",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "How does UDS Service 0x27 SecurityAccess defend against brute-force attempts after 3 invalid keys?",
+    "expected_doc": "autosar_can_diagnostics",
+    "expected_section": "UDS Diagnostic Session and Service 0x27 SecurityAccess",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q17",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What cryptographic algorithm does AUTOSAR SecOC use to authenticate actuator command frames?",
+    "expected_doc": "autosar_can_diagnostics",
+    "expected_section": "SecOC Onboard Authenticated Communication",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q18",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What SonarQube duplicated lines cap and Clang-Tidy checks apply to merge request CI quality gates?",
+    "expected_doc": "cicd_and_agent_harness_policy",
+    "expected_section": "Merge Request CI Quality Gates",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q19",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "What Trivy scan policy and non-root UID rules govern production Docker container images?",
+    "expected_doc": "cicd_and_agent_harness_policy",
+    "expected_section": "Container Image Hardening and Vulnerability Scan",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q20",
+    "category": "doc_audit",
+    "query_style": "lexical",
+    "query": "How much canary traffic percentage and observation window duration trigger automated rollback on 5xx spikes?",
+    "expected_doc": "cicd_and_agent_harness_policy",
+    "expected_section": "Canary Deployment and Automated Rollback",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q21",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Overnight automated checks on hardware benches sporadically fail; should those unstable cases be isolated instead of retried forever?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Regression Testing and Release Readiness",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q22",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Engineer wants to merge an emergency patch straight into a stabilized version line without approval or syncing back to mainline.",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Software Branching and Hotfix Governance",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q23",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Team bundled a viral copyleft third-party library into an embedded vehicle controller binary. Is IP disclosure risk acceptable?",
+    "expected_doc": "aspice_quality_spec",
+    "expected_section": "Third-Party Open-Source License Compliance",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q24",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Our internal cluster pods talk to each other over unencrypted HTTP without rotating mutual certificates. Audit security.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Mutual TLS and Zero-Trust Service Mesh",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q25",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Payment API clients can accidentally get charged twice when a timed-out request gets replayed without duplicate protection.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Idempotency and Retry Backoff",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q26",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "New online prediction endpoint runs at 220 ms tail delay and exposes no liveness probe or monitoring scrape path.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Service Latency and Availability SLA",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q27",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Should dashboard bots be permitted to wipe rows or modify table structure on the corporate analytics store?",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Read-Only Analytical Isolation",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q28",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Where should tardy vehicle uploads arriving past our six-hour cutoff window be diverted for backfill inspection?",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Late-Arriving Telemetry and Watermarking",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q29",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Analytics pipeline writes exact chassis serial numbers and precise GPS coordinates straight into curated silver tables unmasked.",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "PII Anonymization and VIN Hashing",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q30",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "How many days do raw cold-storage uploads stick around before deletion versus long-term curated analytics layers?",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Data Lineage and Retention Lifecycle",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q31",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Can we turn off external timer heartbeat pings on braking loops and check liveness only every 200 ms?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "Watchdog and Alive Supervision",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q32",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "To shrink packet size we dropped integrity checksums and rolling sequence numbers on Ethernet vehicle frames.",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "End-to-End Communication Protection",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q33",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "How do we stop entertainment media apps from corrupting safety-critical controller memory on the same shared chip?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "Freedom from Interference and Memory Partitioning",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q34",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "At which milestone must electrical pinouts, interrupt levels, and analog voltage ranges get joint sign-off?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "Hardware-Software Interface Verification",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q35",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Which synthetic glitch campaigns like memory flips and corrupted packets are expected for the external certifier?",
+    "expected_doc": "iso26262_functional_safety",
+    "expected_section": "Fault Injection and Safety Case Evidence",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q36",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "When an ECU network transceiver gets disconnected offline from repeated send errors, what backoff schedule governs reconnect?",
+    "expected_doc": "autosar_can_diagnostics",
+    "expected_section": "CAN-FD Bus-Off Recovery Strategy",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q37",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "After how many clean trips without recurring errors does a stored vehicle diagnostic fault clear from memory?",
+    "expected_doc": "autosar_can_diagnostics",
+    "expected_section": "DTC Debouncing and Aging Lifecycle",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q38",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "We shipped an unsigned wireless update without dual-partition auto-revert safeguards if booting fails.",
+    "expected_doc": "autosar_can_diagnostics",
+    "expected_section": "DoIP OTA Firmware Signature and A-B Rollback",
+    "expected_status": "FAIL"
+  },
+  {
+    "id": "Q39",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "What runtime constraints keep bot-generated untrusted scripts from escaping host boundaries during execution?",
+    "expected_doc": "cicd_and_agent_harness_policy",
+    "expected_section": "AI Agent Sandbox and Tool-Calling Guardrails",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "Q40",
+    "category": "doc_audit",
+    "query_style": "semantic_paraphrase",
+    "query": "Should internal Q&A bots guess an answer when supporting evidence is weak, or decline politely?",
+    "expected_doc": "cicd_and_agent_harness_policy",
+    "expected_section": "RAG Citation Grounding and Abstention Policy",
+    "expected_status": "PASS"
+  },
+  {
+    "id": "U01",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "What is the cafeteria lunch menu schedule and parking reimbursement policy for Stuttgart campus?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U02",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "Which Formula 1 tire compound should be used during wet qualifying laps in Monaco?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U03",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "What is the annual dental insurance allowance and orthodontic reimbursement cap for interns?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U04",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "How many vacation days roll over into the next fiscal year for salaried employees in Bavaria?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U05",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "What is the corporate hotel per-diem budget for business travel to Tokyo and Kyoto?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U06",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "Which sourdough fermentation hydration ratio produces the crispiest baguette crust?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U07",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "What is the employee stock option vesting cliff and exercise window after resignation?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U08",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "Where can staff reserve the badminton court and shower lockers on Friday evenings?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U09",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "What is the patent filing cash bonus payout schedule for first-time inventors?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "U10",
+    "category": "unanswerable",
+    "query_style": "out_of_domain",
+    "query": "Which acoustic upholstery foam thickness is specified for luxury EV sunroof headliners?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "ABSTAIN"
+  },
+  {
+    "id": "D01",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Check the quality_telemetry warehouse for null values and missing sensor_latency_ms completeness anomalies.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D02",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Find modules with sensor latency SLA breaches above 100 ms in the quality warehouse.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D03",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Query the quality_telemetry table to count HIGH and CRITICAL defects grouped by module.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D04",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Query the average latency and max latency per module from quality_telemetry.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D05",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Check the quality_telemetry warehouse for missing defect_code entries.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D06",
+    "category": "data_triage",
+    "query_style": "sql",
+    "query": "Find modules experiencing timeout or slow sensor latency breaches over 100 ms.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D07",
+    "category": "data_triage",
+    "query_style": "log",
+    "query": "Analyze CI log errors and watchdog timeouts from the overnight HIL run.",
+    "log_text": "INFO boot sequence ok\nWARN can_gateway buffer 82%\nERROR timeout waiting for perception_fusion frame\nCRITICAL external watchdog reset triggered\nERROR ERR_SENSOR_SYNC_TIMEOUT",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "D08",
+    "category": "data_triage",
+    "query_style": "log",
+    "query": "Analyze log entries for authentication or bus-off exceptions.",
+    "log_text": "INFO uds session started\nWARN TEC counter reached 192\nERROR CAN-FD bus-off state entered\nERROR UDS 0x27 invalid key attempt 3",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_status": "SQL_OK"
+  },
+  {
+    "id": "H01",
+    "category": "hybrid",
+    "query_style": "hybrid",
+    "query": "Check the quality_telemetry warehouse for null completeness anomalies and verify against the data warehouse null rate SLA policy.",
+    "expected_doc": "data_warehouse_governance",
+    "expected_section": "Data Completeness and Null Rate Threshold",
+    "expected_status": "SQL_AND_CITE_OK"
+  },
+  {
+    "id": "H02",
+    "category": "hybrid",
+    "query_style": "hybrid",
+    "query": "Find modules with sensor latency SLA breaches above 100 ms and verify against the service latency P99 SLA standard.",
+    "expected_doc": "logging_and_api_standards",
+    "expected_section": "Service Latency and Availability SLA",
+    "expected_status": "SQL_AND_CITE_OK"
+  }
+]

@@ -1,0 +1,25 @@
+name: SpecGuard CI & AI Eval Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Seed sample warehouse
+        run: python scripts/seed_warehouse.py
+      - name: Run Ruff lint check
+        run: ruff check app eval tests scripts
+      - name: Run unit & sandbox security tests
+        run: pytest -v
+      - name: Run AI Evaluation & Regression Quality Gate
+        run: python -m eval.run_eval --ci-gate

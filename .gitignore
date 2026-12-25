@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+data/rag_index.json
+data/quality_warehouse.db
+eval/report.json
+*.egg-info/
+dist/
+build/
+.DS_Store

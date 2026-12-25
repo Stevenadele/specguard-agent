@@ -1,0 +1,39 @@
+[project]
+name = "specguard-agent"
+version = "0.1.0"
+description = "Enterprise Document Compliance Audit & Data/Log Diagnostics Multi-Agent Platform (LangGraph + Hybrid RAG + LiteLLM + Sandboxed Execution + AI Eval)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.0",
+    "langgraph>=0.2.50",
+    "pyyaml>=6.0.2",
+    "python-multipart>=0.0.12",
+    "pypdf>=5.0.0",
+]
+
+[project.optional-dependencies]
+llm = [
+    "litellm>=1.55.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SpecGuard-Agent — Enterprise AI Audit &amp; Diagnostics Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SG</div>
+        <div>
+          <h1>SpecGuard-Agent</h1>
+          <p class="brand-subtitle">Enterprise Compliance Audit, Hybrid RAG &amp; Sandboxed Diagnostics Workbench</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span id="health-pill" class="status-pill" aria-live="polite">Connecting…</span>
+        <label class="theme-control" for="theme-select">
+          <span class="sr-only">Color theme</span>
+          <select id="theme-select" aria-label="Color theme">
+            <option value="system">Theme: System</option>
+            <option value="light">Theme: Light</option>
+            <option value="dark">Theme: Dark</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="SpecGuard Platform Views">
+        <button type="button" role="tab" id="tab-audit" aria-selected="true" focusgroupstart>Multi-Agent Audit &amp; Triage</button>
+        <button type="button" role="tab" id="tab-sandbox" aria-selected="false">Sandbox Diagnostics</button>
+        <button type="button" role="tab" id="tab-kb" aria-selected="false">Knowledge Base &amp; PDF Upload</button>
+        <button type="button" role="tab" id="tab-eval" aria-selected="false">60-Case AI Eval &amp; LLMOps</button>
+      </div>
+
+      <div class="panels-grid">
+        <!-- TAB 1: Multi-Agent Audit & Triage -->
+        <section role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" tabindex="0">
+          <div class="panel-surface">
+            <div class="panel-header">
+              <h2>LangGraph Multi-Agent Orchestrator</h2>
+              <p>Routes requests across Hybrid RAG compliance auditing, read-only SQL/Python sandboxes, and executive synthesis with token cost tracking.</p>
+            </div>
+
+            <div class="preset-row" aria-label="Sample audit scenarios">
+              <span class="preset-label">Try scenario:</span>
+              <button type="button" class="chip" data-preset="aspice_fail">ASPICE Coverage Fail</button>
+              <button type="button" class="chip" data-preset="vin_pii">Unmasked VIN &amp; GPS</button>
+              <button type="button" class="chip" data-preset="bus_off">CAN-FD Bus-Off Paraphrase</button>
+              <button type="button" class="chip" data-preset="abstain">Out-of-Domain Abstain</button>
+              <button type="button" class="chip" data-preset="hybrid">Hybrid SQL + SLA Audit</button>
+            </div>
+
+            <form id="audit-form" class="card form-card">
+              <div class="field-group">
+                <label for="audit-query">Submission, Policy Question, or Incident Request</label>
+                <textarea id="audit-query" rows="3" required placeholder="e.g., Production microservice has DEBUG logging enabled and missing trace_id fields..."></textarea>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="audit-log">Optional CI / ECU Log Snippet (runs in isolated Python AST sandbox)</label>
+                  <textarea id="audit-log" rows="3" placeholder="INFO boot ok&#10;ERROR timeout waiting for perception_fusion frame"></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="audit-route">Routing Mode</label>
+                  <select id="audit-route">
+                    <option value="">Auto (Intent Router Agent — Fast Tier)</option>
+                    <option value="doc_audit">Force: Compliance Audit (Hybrid RAG + Reasoning Tier)</option>
+                    <option value="data_triage">Force: Sandbox Diagnostics (SQL / Python)</option>
+                    <option value="hybrid">Force: Hybrid (Audit + Diagnostics)</option>
+                  </select>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="audit-submit">Run Multi-Agent Pipeline</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div id="audit-output" class="output-stack" hidden>
+              <div class="card">
+                <div class="section-bar">
+                  <h3>Execution Trace</h3>
+                  <div class="trace-meta">
+                    <span id="audit-route-badge" class="badge"></span>
+                    <span id="audit-status-badge" class="badge"></span>
+                    <span id="audit-cost-meta" class="mono-meta"></span>
+                  </div>
+                </div>
+                <ol id="trace-stepper" class="trace-stepper"></ol>
+              </div>
+
+              <div class="split-2">
+                <div class="card">
+                  <h3>Executive Synthesis Report</h3>
+                  <pre id="audit-report-text" class="report-block"></pre>
+                </div>
+                <div class="card">
+                  <h3>Grounded Citations</h3>
+                  <div id="audit-citations" class="citation-list"></div>
+                </div>
+              </div>
+
+              <div id="audit-diag-card" class="card" hidden>
+                <div class="section-bar">
+                  <h3>Sandbox Diagnostics Result</h3>
+                  <span id="audit-diag-mode" class="badge badge-neutral"></span>
+                </div>
+                <pre id="audit-diag-sql" class="code-block" hidden></pre>
+                <div id="audit-diag-table-wrap"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Sandbox Diagnostics -->
+        <section role="tabpanel" id="panel-sandbox" aria-labelledby="tab-sandbox" hidden="until-found">
+          <div class="panel-surface">
+            <div class="panel-header">
+              <h2>Read-Only SQL &amp; Isolated Python AST Sandbox</h2>
+              <p>Inspect quality telemetry warehouse anomalies safely or triage raw CAN/CI logs without mutating host state.</p>
+            </div>
+
+            <div class="preset-row" aria-label="Sandbox presets">
+              <span class="preset-label">Quick query:</span>
+              <button type="button" class="chip" data-sandbox="nulls">Null Completeness Anomalies</button>
+              <button type="button" class="chip" data-sandbox="latency">Latency SLA Breaches (&gt;100 ms)</button>
+              <button type="button" class="chip" data-sandbox="defects">HIGH &amp; CRITICAL Defects</button>
+              <button type="button" class="chip" data-sandbox="avg_latency">Avg Latency by Module</button>
+              <button type="button" class="chip" data-sandbox="ecu_log">CAN-FD / Watchdog Log Analysis</button>
+            </div>
+
+            <form id="sandbox-form" class="card form-card">
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label for="sandbox-query">Diagnostic Question</label>
+                  <textarea id="sandbox-query" rows="3" required placeholder="Find modules with sensor latency SLA breaches above 100 ms..."></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="sandbox-log">Optional Raw Log Input</label>
+                  <textarea id="sandbox-log" rows="3" placeholder="Leave blank for warehouse SQL diagnostics, or paste CI/ECU logs here."></textarea>
+                </div>
+              </div>
+              <div class="guardrail-bar">
+                <span class="badge badge-pass">SQLite mode=ro</span>
+                <span class="badge badge-pass">DDL/DML Blocked</span>
+                <span class="badge badge-pass">AST Import Whitelist</span>
+                <span class="badge badge-pass">5s Wall-Clock Timeout</span>
+                <button type="submit" class="btn btn-primary ml-auto">Execute in Sandbox</button>
+              </div>
+            </form>
+
+            <div id="sandbox-output" class="output-stack" hidden>
+              <div class="card">
+                <div class="section-bar">
+                  <h3>Sandbox Output</h3>
+                  <span id="sandbox-meta" class="mono-meta"></span>
+                </div>
+                <pre id="sandbox-sql" class="code-block" hidden></pre>
+                <div id="sandbox-results"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Knowledge Base & PDF Upload -->
+        <section role="tabpanel" id="panel-kb" aria-labelledby="tab-kb" hidden="until-found">
+          <div class="panel-surface">
+            <div class="panel-header">
+              <h2>Knowledge Base &amp; Side-by-Side Hybrid RAG Inspector</h2>
+              <p>Upload PDF, Markdown, or text specifications for page-aware incremental indexing and compare BM25 vs. Dense vs. Hybrid RRF+Rerank retrieval live.</p>
+            </div>
+
+            <div class="split-2">
+              <form id="upload-form" class="card form-card">
+                <h3>Upload Policy / Spec Document</h3>
+                <div class="field-group">
+                  <label for="upload-file">Choose a <code>.pdf</code>, <code>.md</code>, or <code>.txt</code> file</label>
+                  <input id="upload-file" type="file" accept=".pdf,.md,.txt" required />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Parse &amp; Index Document</button>
+                </div>
+                <p id="upload-status" class="status-text" aria-live="polite"></p>
+              </form>
+
+              <div class="card">
+                <div class="section-bar">
+                  <h3>Indexed Corpus Inventory</h3>
+                  <span id="kb-total-chunks" class="badge badge-neutral">0 chunks</span>
+                </div>
+                <div tabindex="0" role="region" aria-label="Indexed documents table" class="table-wrapper compact">
+                  <table class="data-table" id="kb-docs-table">
+                    <thead>
+                      <tr>
+                        <th>Document ID</th>
+                        <th>Chunks</th>
+                        <th>Pages</th>
+                        <th>Sections</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Hybrid RAG Retrieval Inspector (Side-by-Side Ablation)</h3>
+              <form id="rag-compare-form" class="inline-search">
+                <label class="sr-only" for="rag-query">Search query</label>
+                <input id="rag-query" type="text" value="When an ECU network transceiver gets disconnected offline from repeated send errors, what backoff schedule governs reconnect?" required />
+                <button type="submit" class="btn btn-primary">Compare Retrievers</button>
+              </form>
+              <div id="rag-compare-grid" class="compare-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 60-Case AI Eval & LLMOps -->
+        <section role="tabpanel" id="panel-eval" aria-labelledby="tab-eval" hidden="until-found">
+          <div class="panel-surface">
+            <div class="panel-header">
+              <div class="section-bar">
+                <div>
+                  <h2>60-Case AI Evaluation Suite &amp; Cost Governance</h2>
+                  <p id="eval-subtitle">Loading evaluation metrics…</p>
+                </div>
+                <button type="button" id="run-eval-btn" class="btn btn-primary">Run Live Evaluation</button>
+              </div>
+            </div>
+
+            <div id="eval-kpis" class="kpi-grid"></div>
+
+            <div class="split-2">
+              <div class="card">
+                <h3>RAG Retrieval Ablation — Overall (40 Compliance Queries)</h3>
+                <div id="eval-ablation-bars" class="bar-chart"></div>
+                <div tabindex="0" role="region" aria-label="Overall RAG ablation metrics" class="table-wrapper">
+                  <table class="data-table" id="eval-ablation-table">
+                    <thead>
+                      <tr>
+                        <th>Mode</th>
+                        <th>Recall@1</th>
+                        <th>Recall@3</th>
+                        <th>Recall@5</th>
+                        <th>MRR</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Lexical vs. Semantic Paraphrase Breakdown</h3>
+                <div tabindex="0" role="region" aria-label="Lexical versus semantic paraphrase breakdown" class="table-wrapper">
+                  <table class="data-table" id="eval-breakdown-table">
+                    <thead>
+                      <tr>
+                        <th>Mode</th>
+                        <th>Lexical R@3</th>
+                        <th>Lexical MRR</th>
+                        <th>Semantic R@3</th>
+                        <th>Semantic MRR</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="llmops-box">
+                  <h4>Tiered LLM Routing &amp; Cost Governance</h4>
+                  <div id="eval-cost-summary" class="cost-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
